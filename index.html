@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BANNER CMCOEM 2025</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap');
+    
+    body {
+      font-family: 'Open Sans', sans-serif;
+      text-align: center;
+      padding: 20px;
+      /* Estilos para el nuevo fondo */
+      background-color: #e7e4e5;
+      background-image: radial-gradient(circle at top right, rgba(187, 9, 34, 0.05), transparent 30%);
+    }
+
+    canvas { display: block; margin: 20px auto; border: 1px solid #ccc; }
+    #formulario { margin-bottom: 20px; }
+    input, select, button { font-size: 16px; padding: 8px; margin: 10px; }
+    #descargar { display: none; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>GENERA TU BANNER CMCOEM 2025</h1>
+  <div id="formulario">
+    <input type="text" id="nombre" placeholder="Nombre completo"><br>
+
+    <select id="genero">
+      <option value="">Selecciona tu género</option>
+      <option value="mujer">Mujer</option>
+      <option value="hombre">Hombre</option>
+    </select><br>
+
+    <select id="titulo" onchange="mostrarOtroTitulo()">
+      <option value="">Selecciona tu título</option>
+      <option value="Dr.">Dr.</option>
+      <option value="Dra.">Dra.</option>
+      <option value="Lic. Psic.">Lic. Psic.</option>
+      <option value="otro">Otro</option>
+    </select><br>
+    <input type="text" id="otroTitulo" placeholder="Máximo 8 caracteres" style="display:none;" maxlength="8" />
+
+    <input type="file" id="foto" accept="image/png, image/jpeg, image/jpg, image/heic, image/heif"><br>
+    <button onclick="generarPlantilla()">Generar Banner</button>
+    <a id="descargar" download="plantilla.png">Descargar imagen</a>
+  </div>
+  <canvas id="canvas" width="1080" height="1080"></canvas>
+
+  <script>
+    function mostrarOtroTitulo() {
+      const select = document.getElementById("titulo");
+      const inputOtro = document.getElementById("otroTitulo");
+      inputOtro.style.display = select.value === "otro" ? "inline" : "none";
+    }
+
+    function generarPlantilla() {
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const nombre = document.getElementById("nombre").value.trim();
+      const archivoFoto = document.getElementById("foto").files[0];
+      const tituloSeleccionado = document.getElementById("titulo").value;
+      let tituloTexto = tituloSeleccionado;
+      const genero = document.getElementById("genero").value;
+
+      if (!nombre || !archivoFoto) {
+        alert("Por favor, introduce tu nombre y selecciona una foto.");
+        return;
+      }
+
+      if (!genero) {
+        alert("Por favor, selecciona tu género.");
+        return;
+      }
+
+      if (!tituloSeleccionado) {
+        alert("Por favor, selecciona tu título.");
+        return;
+      }
+
+      if (tituloSeleccionado === "otro") {
+        tituloTexto = document.getElementById("otroTitulo").value.trim();
+        if (!tituloTexto || tituloTexto.length > 8) {
+          alert("El título personalizado debe tener máximo 8 caracteres.");
+          return;
+        }
+      }
+
+      const plantilla = new Image();
+      let rutaPlantilla;
+      if (genero === 'mujer') {
+          rutaPlantilla = 'inscrita.jpeg';
+      } else {
+          rutaPlantilla = 'inscrito.jpeg';
+      }
+      plantilla.src = rutaPlantilla;
+      
+      plantilla.onload = () => {
+        ctx.drawImage(plantilla, 0, 0, 1080, 1080);
+
+        const lector = new FileReader();
+        lector.onload = (e) => {
+          const foto = new Image();
+          foto.onload = () => {
+            // INICIO DE LA MODIFICACIÓN DE DIMENSIONES
+            const cuadroX = 110;
+            const cuadroY = 130;
+            const cuadroAncho = 388;
+            const cuadroAlto = 388;
+            // FIN DE LA MODIFICACIÓN DE DIMENSIONES
+
+            const proporcionFoto = foto.width / foto.height;
+            const proporcionCuadro = cuadroAncho / cuadroAlto;
+
+            let srcX = 0, srcY = 0, srcW = foto.width, srcH = foto.height;
+
+            if (proporcionFoto > proporcionCuadro) {
+              srcW = foto.height * proporcionCuadro;
+              srcX = (foto.width - srcW) / 2;
+            } else {
+              srcH = foto.width / proporcionCuadro;
+              srcY = (foto.height - srcH) / 2;
+            }
+
+            ctx.drawImage(foto, srcX, srcY, srcW, srcH, cuadroX, cuadroY, cuadroAncho, cuadroAlto);
+
+            ctx.font = "bold 24px 'Open Sans'";
+            ctx.textAlign = "center";
+
+            // INICIO DE LA MODIFICACIÓN DEL TEXTO
+            // Sombra
+            ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+            ctx.fillText(tituloTexto + " " + nombre, 305, 543); // Coordenadas para la sombra
+
+            // Texto principal
+            ctx.fillStyle = "#bb0922";
+            ctx.fillText(tituloTexto + " " + nombre, 304, 542); // Coordenadas para el texto principal
+            // FIN DE LA MODIFICACIÓN DEL TEXTO
+
+            const enlace = document.getElementById("descargar");
+            enlace.href = canvas.toDataURL("image/png");
+            enlace.style.display = "inline";
+          };
+          foto.src = e.target.result;
+        };
+        lector.readAsDataURL(archivoFoto);
+      };
+    }
+  </script>
+</body>
+</html>
